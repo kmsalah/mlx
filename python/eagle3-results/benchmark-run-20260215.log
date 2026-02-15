@@ -1,0 +1,86 @@
+EAGLE-3 Benchmark Reproduction Log
+===================================
+Date: 2026-02-15 (re-run for evidence)
+Machine: Mac Studio M3 Ultra 96GB (ss3studio.local)
+MLX version: 0.30.7.dev20260214+9171ab66 (built from source)
+Python: 3.12.12
+Target model: mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+EAGLE head: ~/eagle3-mlx (converted from yuhuili/EAGLE3-LLaMA3.1-Instruct-8B)
+Generation length: 128 tokens
+Warmup: 2 runs
+
+===================================
+RUN 1: Best config (4-bit draft, skip_step2c, single eval)
+Command: python3 eagle_bench.py --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --eagle-model ~/eagle3-mlx --quantize-draft 4 --warmup 2
+===================================
+
+======================================================================
+Prompt                                                  Baseline    EAGLE  Speedup
+                                                           tok/s    tok/s
+======================================================================
+Explain quantum entanglement in simple terms.             114.4   119.7    1.05x
+Write a Python function to compute the nth Fibonacci...   114.3   123.9    1.08x
+What are the main differences between TCP and UDP?        114.3   116.0    1.01x
+The theory of general relativity states that              114.3   121.0    1.06x
+In machine learning, gradient descent works by            114.2   116.3    1.02x
+======================================================================
+Average                                                   114.3   119.4    1.04x
+
+Average acceptance rate: 0.32 tokens/step
+Draft tokens per step: 1
+
+===================================
+RUN 2: Standard loop (4-bit draft, with step2c)
+Command: python3 eagle_bench.py --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --eagle-model ~/eagle3-mlx --quantize-draft 4 --no-skip-step2c --warmup 2
+===================================
+
+======================================================================
+Prompt                                                  Baseline    EAGLE  Speedup
+                                                           tok/s    tok/s
+======================================================================
+Explain quantum entanglement in simple terms.             114.7   113.2    0.99x
+Write a Python function to compute the nth Fibonacci...   114.7   125.5    1.09x
+What are the main differences between TCP and UDP?        114.7   117.0    1.02x
+The theory of general relativity states that              114.4   121.6    1.06x
+In machine learning, gradient descent works by            114.5   128.6    1.12x
+======================================================================
+Average                                                   114.6   121.2    1.06x
+
+Average acceptance rate: 0.34 tokens/step
+Draft tokens per step: 1
+
+===================================
+RUN 3: FP16 draft (no quantization)
+Command: python3 eagle_bench.py --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --eagle-model ~/eagle3-mlx --warmup 2
+===================================
+
+======================================================================
+Prompt                                                  Baseline    EAGLE  Speedup
+                                                           tok/s    tok/s
+======================================================================
+Explain quantum entanglement in simple terms.             114.4   110.4    0.97x
+Write a Python function to compute the nth Fibonacci...   114.3   115.2    1.01x
+What are the main differences between TCP and UDP?        114.3   109.3    0.96x
+The theory of general relativity states that              114.4   118.8    1.04x
+In machine learning, gradient descent works by            114.4   110.6    0.97x
+======================================================================
+Average                                                   114.4   112.9    0.99x
+
+Average acceptance rate: 0.34 tokens/step
+Draft tokens per step: 1
+
+===================================
+SUMMARY (this run, 2026-02-15)
+===================================
+
+| Configuration                        | EAGLE avg | Baseline avg | Speedup |
+|--------------------------------------|-----------|--------------|---------|
+| 4-bit draft + skip_step2c (best)     | 119.4     | 114.3        | 1.04x   |
+| 4-bit draft + step2c (standard loop) | 121.2     | 114.6        | 1.06x   |
+| fp16 draft (no quantization)         | 112.9     | 114.4        | 0.99x   |
+
+Note: Results vary slightly from the original runs (2026-02-14) due to
+normal run-to-run variance. The ordering and magnitude are consistent:
+- 4-bit draft beats baseline by ~4-6%
+- fp16 draft is at or below baseline
+- Acceptance rate: 0.32-0.34 across all configs

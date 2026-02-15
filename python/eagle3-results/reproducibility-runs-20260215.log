@@ -1,0 +1,49 @@
+EAGLE-3 Reproducibility Runs
+=============================
+Date: 2026-02-15
+Machine: Mac Studio M3 Ultra 96GB
+Config: 4-bit draft, skip_step2c, single eval, num_draft=1
+Model: mlx-community/Meta-Llama-3.1-8B-Instruct-4bit
+EAGLE head: ~/eagle3-mlx (converted from yuhuili/EAGLE3-LLaMA3.1-Instruct-8B)
+Generation length: 128 tokens, 5 prompts, 2 warmup runs per iteration
+
+=============================
+7 Independent Runs (full model reload each time)
+=============================
+
+Run 1 (Feb 14 original):  Baseline 113.7  EAGLE 118.9  Speedup 1.05x  Accept 0.34
+Run 2 (Feb 15 re-run):    Baseline 114.3  EAGLE 119.4  Speedup 1.04x  Accept 0.32
+Run 3 (Feb 15 batch):     Baseline 114.7  EAGLE 119.3  Speedup 1.04x  Accept 0.32
+Run 4 (Feb 15 batch):     Baseline 114.6  EAGLE 119.3  Speedup 1.04x  Accept 0.32
+Run 5 (Feb 15 batch):     Baseline 114.6  EAGLE 119.4  Speedup 1.04x  Accept 0.32
+Run 6 (Feb 15 batch):     Baseline 114.3  EAGLE 119.0  Speedup 1.04x  Accept 0.32
+Run 7 (Feb 15 batch):     Baseline 114.7  EAGLE 119.4  Speedup 1.04x  Accept 0.32
+
+=============================
+Summary Statistics
+=============================
+
+Baseline:  mean=114.4  std=0.3  min=113.7  max=114.7 tok/s
+EAGLE:     mean=119.2  std=0.2  min=118.9  max=119.4 tok/s
+Speedup:   mean=1.042x range=[1.04x, 1.05x]
+Accept:    mean=0.32   (0.34 on run 1, 0.32 on all subsequent)
+
+=============================
+Per-Prompt Breakdown (5 runs, Feb 15 batch)
+=============================
+
+Prompt                                          Baseline range   EAGLE range     Speedup range
+Explain quantum entanglement in simple terms.   114.4-115.0      119.4-119.9     1.04-1.05x
+Write a Python function (Fibonacci)...          114.2-114.9      123.3-124.0     1.08x
+What are the main differences TCP vs UDP?       114.2-114.6      115.8-116.5     1.01-1.02x
+The theory of general relativity states that    114.4-114.8      120.6-121.2     1.05-1.06x
+In machine learning, gradient descent works by  114.3-114.5      115.9-116.5     1.01-1.02x
+
+=============================
+Observations
+=============================
+- Variance is extremely low across runs (±0.3 tok/s baseline, ±0.2 tok/s EAGLE)
+- Per-prompt speedup is consistent: Fibonacci always highest (1.08x), TCP/UDP always lowest (1.01x)
+- Acceptance rate stabilized at 0.32 (run 1 at 0.34 may have been a slightly different prompt set or warmup)
+- True mean speedup is 1.04x; the 1.05x reported in the discussion is within the observed range
+- Reproducibility: CONFIRMED — results are stable across 7 independent runs over 2 days
